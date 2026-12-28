@@ -45,7 +45,18 @@ jobs:
 
       - name: Set Android SDK path in project.godot
         run: |
-          sed -i '/^\[application\]/a application/config/android_sdk_path="'"$ANDROID_SDK_ROOT"'"' project.godot
+          python3 - << 'PY'
+          import re
+          path = "project.godot"
+          sdk = "$ANDROID_SDK_ROOT"
+          content = open(path).read()
+          line = f'config/android_sdk_path="{sdk}"'
+          if 'config/android_sdk_path' in content:
+              content = re.sub(r'config/android_sdk_path=".*"', line, content)
+          else:
+              content = content.replace('[application]', f'[application]\n{line}')
+          open(path, 'w').write(content)
+          PY
 
       - name: Download Godot
         run: |
@@ -63,7 +74,12 @@ jobs:
 
       - name: Export APK
         run: |
-          godot --headless --path . --export-debug "Android" StarCatcher3D.apk
+          godot --headless --path . --export-debug "Android" StarCatcher3D.apk 2>&1 | tee godot-export.log
+          if [ ${PIPESTATUS[0]} -ne 0 ]; then
+            echo "Export failed. Full log:"
+            cat godot-export.log
+            exit 1
+          fi
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
