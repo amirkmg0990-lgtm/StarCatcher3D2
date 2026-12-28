@@ -18,7 +18,7 @@ jobs:
           docker run --rm \
             -v "${{ github.workspace }}:/project" \
             -w /project \
-            barichello/godot-ci:4.3 \
+            barichello/godot-ci:4.5.1 \
             godot --headless --path /project \
             --export-debug "Android" /project/build/StarCatcher3D.apk
 
