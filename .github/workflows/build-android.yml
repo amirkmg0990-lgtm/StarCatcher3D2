@@ -45,7 +45,7 @@ jobs:
 
       - name: Set Android SDK path in project.godot
         run: |
-          sed -i "s|config/android_sdk_path=\".*\"|config/android_sdk_path=\"$ANDROID_SDK_ROOT\"|" project.godot
+          sed -i '/^\[application\]/a application/config/android_sdk_path="'"$ANDROID_SDK_ROOT"'"' project.godot
 
       - name: Download Godot
         run: |
